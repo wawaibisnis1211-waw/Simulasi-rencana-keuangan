@@ -1046,7 +1046,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'simulasi_keuangan_keluarga_v5';
+      const STORAGE_KEY = 'simulasi_keuangan_keluarga_v6';
 
       const defaultState = {
         salary: 8000000,
@@ -1140,7 +1140,6 @@
         const dailyJajanEq = Math.round(monthlyJajan / 30);
 
         const boxTwoBalance = boxOneBalance - totalDailyBudget - monthlyJajan;
-
         const isSurplus = boxOneBalance >= 0 && boxTwoBalance >= 0;
 
         return {
@@ -1463,8 +1462,7 @@
           `Saran Jajan & Jalan: ${formatRp(calc.weeklyJajan)}/minggu (Bulanan: ${formatRp(calc.monthlyJajan)})`,
           `Kotak 2 (Sisa Akhir / Tabungan): ${formatRp(calc.boxTwoBalance)}`
         );
-        const text = lines.join('
-');
+        const text = lines.join('\n');
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => showToast('Ringkasan disalin untuk WhatsApp!')).catch(() => fallbackCopy(text));
@@ -1571,7 +1569,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
 
-      // Register Service Worker for PWABuilder & Offline Support
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
