@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Keuangan Keluarga" />
+  <title>Simulasi Keuangan Keluarga</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 92px;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .floating-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      transform: translateY(-110%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .floating-bar.visible {
+      transform: translateY(0);
+    }
+
+    .floating-bar-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fb-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .fb-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fb-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .fb-badge.surplus {
+      background: #10b981;
+      color: #022c22;
+    }
+
+    .fb-badge.deficit {
+      background: #f43f5e;
+      color: #ffffff;
+    }
+
+    .fb-main-val {
+      font-size: 0.94rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fb-sub-row {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fb-sub-row strong {
+      color: #5eead4;
+      font-weight: 700;
+    }
+
+    .fb-btn-top {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header-title p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .reset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+      color: #ffffff;
+      border: none;
+      padding: 20px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .hero-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #99f6e4;
+    }
+
+    .status-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #10b981;
+      color: #022c22;
+    }
+
+    .status-pill.deficit {
+      background: #f43f5e;
+      color: #ffffff;
+    }
+
+    .final-results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .result-box {
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .result-box.box-one {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .result-box.box-two {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .result-box.box-two.deficit-box,
+    .result-box.box-one.deficit-box {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .result-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .result-box-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .result-box-step {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .result-box-amount {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+
+    .result-box.box-two .result-box-amount {
+      font-size: 1.7rem;
+      color: #6ee7b7;
+    }
+
+    .result-box.box-two.deficit-box .result-box-amount,
+    .result-box.box-one.deficit-box .result-box-amount {
+      color: #fda4af;
+    }
+
+    .result-box-sub {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-metric {
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .hero-metric-label {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .hero-metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #5eead4;
+    }
+
+    .hero-metric-sub {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .waterfall-box {
+      background: rgba(15, 23, 42, 0.42);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+
+    .wf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      color: #e2e8f0;
+      gap: 8px;
+    }
+
+    .wf-row.divider {
+      border-top: 1px dashed rgba(255, 255, 255, 0.18);
+      margin-top: 4px;
+      padding-top: 8px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .wf-row.highlight-teal {
+      color: #5eead4;
+      font-weight: 800;
+    }
+
+    .wf-row.highlight-amber {
+      color: #fcd34d;
+      font-weight: 700;
+    }
+
+    .wa-btn {
+      width: 100%;
+      background: #10b981;
+      color: #022c22;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .label-row label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mini-link-btn {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rp-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .rp-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .rp-input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .rp-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .rp-input:disabled {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .debt-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .debt-badge.safe {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .debt-badge.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .debt-badge.danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .sub-box {
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .debt-item-row {
+      display: grid;
+      grid-template-columns: 1fr 115px auto;
+      gap: 6px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    .debt-item-row input {
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      width: 100%;
+    }
+
+    .del-item-btn {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pill-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .auto-daily-box {
+      background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+      border: 1.5px solid #99f6e4;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .auto-daily-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .auto-daily-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .jajan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .jajan-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .jajan-box.featured {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+    }
+
+    .jajan-box-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .jajan-box-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      z-index: 50;
+      padding: 8px 16px 12px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 11px;
+      border-radius: 14px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .tracker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tx-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .tx-badge.harian {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .tx-badge.jajan {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Sticky Bar -->
+  <div id="floatingBar" class="floating-bar">
+    <div class="floating-bar-inner">
+      <div class="fb-left">
+        <div class="fb-top-row">
+          <span id="fbBadge" class="fb-badge surplus">AMAN / SURPLUS</span>
+          <span id="fbMainVal" class="fb-main-val">Kotak 2: Rp 0</span>
+        </div>
+        <div class="fb-sub-row">
+          <span>Sisa Gaji: <strong id="fbBox1Val">Rp 0</strong></span>
+          <span>•</span>
+          <span>Harian: <strong id="fbDailyVal">Rp 0/hr</strong></span>
+        </div>
+      </div>
+      <button type="button" id="scrollTopBtn" class="fb-btn-top">Atas ↑</button>
+    </div>
+  </div>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="header-title">
+        <h1>Simulasi Keuangan Keluarga</h1>
+        <p>Atur gaji, target harian otomatis & jatah jalan-jalan</p>
+      </div>
+      <button type="button" id="resetBtn" class="reset-btn">Reset</button>
+    </header>
+
+    <!-- TAB 1: SIMULASI RENCANA -->
+    <main id="tabSimulasi" class="tab-panel active">
+
+      <!-- HERO SUMMARY CARD -->
+      <section id="heroCard" class="card hero-card">
+        <div class="hero-top">
+          <span class="hero-tag">Ringkasan Hasil Akhir Bulan Ini</span>
+          <span id="statusPill" class="status-pill">AMAN / SURPLUS</span>
+        </div>
+
+        <!-- KOTAK 1 & KOTAK 2 -->
+        <div class="final-results-stack">
+          <div id="boxOneCard" class="result-box box-one">
+            <div class="result-box-header">
+              <span class="result-box-label">Kotak 1 • Sisa Gaji Bersih</span>
+              <span class="result-box-step">Setelah Cicilan + Belanja Bulanan</span>
+            </div>
+            <div id="boxOneVal" class="result-box-amount">Rp 0</div>
+            <div id="boxOneSub" class="result-box-sub">Total pemasukan dikurangi cicilan & belanja bulanan</div>
+          </div>
+
+          <div id="boxTwoCard" class="result-box box-two">
+            <div class="result-box-header">
+              <span class="result-box-label">Kotak 2 • Sisa Akhir (Tabungan Bersih)</span>
+              <span class="result-box-step">Kotak 1 − Target Harian − Jajan</span>
+            </div>
+            <div id="boxTwoVal" class="result-box-amount">Rp 0</div>
+            <div id="boxTwoSub" class="result-box-sub">Hasil akhir setelah dipotong target harian & jatah jajan</div>
+          </div>
+        </div>
+
+        <!-- Saran Harian & Saran Jajan per Minggu -->
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <div class="hero-metric-label">Saran Target Harian</div>
+            <div id="heroDailyVal" class="hero-metric-val">Rp 0 / hr</div>
+            <div id="heroDailySub" class="hero-metric-sub">Total 30 hari: Rp 0</div>
+          </div>
+          <div class="hero-metric">
+            <div class="hero-metric-label">Saran Jajan & Jalan-Jalan</div>
+            <div id="heroWeeklyJajanVal" class="hero-metric-val" style="color:#fcd34d;">Rp 0 / mgg</div>
+            <div id="heroMonthlyJajanSub" class="hero-metric-sub">Jatah 1 bulan: Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Alur Perhitungan Bertahap -->
+        <div class="waterfall-box">
+          <div class="wf-row">
+            <span>Total Pemasukan Gaji</span>
+            <span id="wfIncome">Rp 0</span>
+          </div>
+          <div class="wf-row">
+            <span id="wfFixedLabel">Cicilan + Belanja Bulanan + Darurat</span>
+            <span id="wfFixed">- Rp 0</span>
+          </div>
+          <div class="wf-row divider highlight-teal">
+            <span>Kotak 1: Sisa Gaji Bersih</span>
+            <span id="wfBoxOne">Rp 0</span>
+          </div>
+          <div class="wf-row">
+            <span id="wfDailyLabel">Potongan Saran Target Harian (30 hr)</span>
+            <span id="wfDailyTotal">- Rp 0</span>
+          </div>
+          <div class="wf-row highlight-amber">
+            <span id="wfJajanLabel">Potongan Saran Jajan & Jalan-Jalan (50%)</span>
+            <span id="wfJajanTotal">- Rp 0</span>
+          </div>
+          <div class="wf-row divider highlight-teal">
+            <span>Kotak 2: Sisa Akhir (Tabungan Bersih)</span>
+            <span id="wfBoxTwo">Rp 0</span>
+          </div>
+        </div>
+
+        <button type="button" id="copyWaBtn" class="wa-btn">
+          Salin Ringkasan Rencana (WhatsApp)
+        </button>
+      </section>
+
+      <!-- INPUT PEMASUKAN & KEWAJIBAN -->
+      <section class="card">
+        <div class="section-title">
+          <span>1. Pemasukan & Kewajiban Tetap</span>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="salaryInput">Pemasukan Gaji Bulanan</label>
+            <button type="button" id="toggleExtraBtn" class="mini-link-btn">+ Pemasukan Tambahan</button>
+          </div>
+          <div class="rp-input-wrap">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="salaryInput" class="rp-input" inputmode="numeric" value="8.000.000" />
+          </div>
+        </div>
+
+        <div id="extraIncomeWrap" class="input-group hidden">
+          <div class="label-row">
+            <label for="extraInput">Pemasukan Tambahan (Lembur / Bonus)</label>
+          </div>
+          <div class="rp-input-wrap">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="extraInput" class="rp-input" inputmode="numeric" value="0" />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="debtInput">Utang & Cicilan Bulanan</label>
+            <span id="debtRatioBadge" class="debt-badge safe">Aman 19%</span>
+          </div>
+          <div class="rp-input-wrap">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="debtInput" class="rp-input" inputmode="numeric" value="1.500.000" />
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+            <span id="debtHelper" class="helper-text" style="margin-top:0;">Batas ideal cicilan maksimal 30% dari gaji.</span>
+            <button type="button" id="toggleDebtListBtn" class="mini-link-btn">+ Rincian Cicilan</button>
+          </div>
+
+          <div id="debtListWrap" class="sub-box hidden">
+            <div id="debtItemsContainer"></div>
+            <button type="button" id="addDebtItemBtn" class="mini-link-btn" style="width:100%; padding:8px; margin-top:4px;">
+              + Tambah Item Cicilan
+            </button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="householdInput">Belanja Kebutuhan Rumah Tangga</label>
+          </div>
+          <div class="rp-input-wrap">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="householdInput" class="rp-input" inputmode="numeric" value="2.000.000" />
+          </div>
+          <div class="helper-text">Sembako, listrik, air, internet, popok/susu anak, bensin rutin.</div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label for="emergencyInput">Dana Darurat / Tak Terduga Keluarga</label>
+          </div>
+          <div class="rp-input-wrap">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="emergencyInput" class="rp-input" inputmode="numeric" value="500.000" />
+          </div>
+          <div class="pill-row">
+            <button type="button" class="pill-btn emergency-preset" data-pct="0">Rp 0 (Lewati)</button>
+            <button type="button" class="pill-btn emergency-preset" data-pct="5">5% Gaji</button>
+            <button type="button" class="pill-btn emergency-preset" data-pct="10">10% Gaji</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SARAN TARGET PENGELUARAN HARIAN OTOMATIS -->
+      <section class="card">
+        <div class="section-title">
+          <span>2. Saran Target Harian (Otomatis)</span>
+        </div>
+
+        <div class="auto-daily-box">
+          <div class="auto-daily-top">
+            <span style="font-size:0.8rem; font-weight:700; color:#0f766e;">Rekomendasi Jatah Harian</span>
+            <span id="daysCountLabel" style="font-size:0.74rem; font-weight:800; color:#2563eb;">30 hari</span>
+          </div>
+          <div id="suggestedDailyDisplay" class="auto-daily-val">Rp 95.000 / hari</div>
+          <div id="suggestedDailyNote" class="helper-text" style="color:#334155;">
+            Dihitung otomatis dari 70% sisa gaji bersih (Kotak 1).
+          </div>
+        </div>
+
+        <div class="input-group" style="margin-top:14px;">
+          <div class="label-row">
+            <label>Pilih Gaya Pengeluaran Harian</label>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="pill-btn style-btn" data-ratio="0.55">Hemat (55%)</button>
+            <button type="button" class="pill-btn style-btn active" data-ratio="0.70">Seimbang (70%)</button>
+            <button type="button" class="pill-btn style-btn" data-ratio="0.85">Leluasa (85%)</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <div class="label-row">
+            <label>Periode Hitungan Hari</label>
+          </div>
+          <div class="pill-row">
+            <button type="button" class="pill-btn period-btn active" data-mode="full">Full 1 Bulan (30 Hr)</button>
+            <button type="button" class="pill-btn period-btn" data-mode="remaining" id="remainingDaysBtn">Sisa Bulan Ini</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PEMBAGIAN SISA SETELAH HARIAN: JAJAN & TABUNGAN -->
+      <section class="card">
+        <div class="section-title">
+          <span>3. Porsi Jajan & Jalan-Jalan Keluarga</span>
+        </div>
+        <p class="helper-text" style="margin-top:-8px; margin-bottom:12px;">
+          Atur porsi jatah hiburan & jalan-jalan dari sisa Kotak 1 setelah dipotong target harian:
+        </p>
+
+        <div class="pill-row">
+          <button type="button" class="pill-btn jajan-ratio-btn" data-jajan="0.30">Hemat (30% Jajan)</button>
+          <button type="button" class="pill-btn jajan-ratio-btn active" data-jajan="0.50">Seimbang (50% Jajan)</button>
+          <button type="button" class="pill-btn jajan-ratio-btn" data-jajan="0.70">Santai (70% Jajan)</button>
+        </div>
+
+        <div class="jajan-grid">
+          <div class="jajan-box featured">
+            <div class="jajan-box-label">Jajan / Minggu</div>
+            <div id="cardWeeklyJajan" class="jajan-box-val">Rp 0</div>
+          </div>
+          <div class="jajan-box">
+            <div class="jajan-box-label">Jajan / Bulan</div>
+            <div id="cardMonthlyJajan" class="jajan-box-val">Rp 0</div>
+          </div>
+          <div class="jajan-box">
+            <div class="jajan-box-label">Ekuivalen / Hari</div>
+            <div id="cardDailyJajan" class="jajan-box-val">Rp 0</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: CATAT HARIAN -->
+    <section id="tabCatat" class="tab-panel">
+      <div class="card">
+        <div class="section-title">
+          <span>Kontrol Pengeluaran Hari Ini</span>
+        </div>
+        <div class="hero-metrics" style="margin-bottom:0;">
+          <div class="hero-metric" style="background:#f0fdfa; border-color:#99f6e4;">
+            <div class="hero-metric-label" style="color:#0f766e;">Sisa Jatah Hari Ini</div>
+            <div id="remDailyBudget" class="hero-metric-val" style="color:#0d9488;">Rp 0</div>
+            <div id="remDailySub" class="hero-metric-sub" style="color:#475569;">Terpakai: Rp 0</div>
+          </div>
+          <div class="hero-metric" style="background:#fffbeb; border-color:#fde68a;">
+            <div class="hero-metric-label" style="color:#b45309;">Sisa Jatah Jajan Bulan Ini</div>
+            <div id="remJajanBudget" class="hero-metric-val" style="color:#d97706;">Rp 0</div>
+            <div id="remJajanSub" class="hero-metric-sub" style="color:#475569;">Terpakai: Rp 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Catat Pengeluaran Baru</span>
+        </div>
+        <div class="input-group">
+          <div class="pill-row" style="margin-top:0; margin-bottom:10px;">
+            <button type="button" class="pill-btn tx-cat-btn active" data-cat="harian">Kebutuhan Harian</button>
+            <button type="button" class="pill-btn tx-cat-btn" data-cat="jajan">Jajan & Jalan-Jalan</button>
+          </div>
+          <div class="rp-input-wrap" style="margin-bottom:8px;">
+            <span class="rp-prefix">Rp</span>
+            <input type="text" id="txAmountInput" class="rp-input" inputmode="numeric" placeholder="0" />
+          </div>
+          <input type="text" id="txNoteInput" placeholder="Keterangan (misal: Makan siang, bensin, kopi)" style="width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:12px; font-family:inherit; font-size:0.86rem; margin-bottom:10px;" />
+          <button type="button" id="addTxBtn" class="wa-btn" style="background:var(--primary); color:#ffffff;">
+            + Simpan Pengeluaran
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">
+          <span>Riwayat Pengeluaran</span>
+          <button type="button" id="clearTxBtn" class="mini-link-btn" style="background:var(--rose-soft); color:var(--rose);">Hapus Semua</button>
+        </div>
+        <div id="txListContainer" class="tracker-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-target="tabSimulasi">Simulasi Rencana</button>
+      <button type="button" class="nav-btn" data-target="tabCatat">Catat Harian</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast">Tersalin!</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'simulasi_keuangan_keluarga_v5';
+
+      const defaultState = {
+        salary: 8000000,
+        extraIncome: 0,
+        showExtra: false,
+        debt: 1500000,
+        useDebtItems: false,
+        debtItems: [
+          { name: 'Cicilan Motor / Kendaraan', amount: 900000 },
+          { name: 'Cicilan Lainnya', amount: 600000 }
+        ],
+        household: 2000000,
+        emergency: 500000,
+        dailyStyleRatio: 0.70,
+        periodMode: 'full',
+        jajanRatio: 0.50,
+        selectedTxCat: 'harian',
+        transactions: []
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          return Object.assign({}, JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function parseNum(str) {
+        if (typeof str === 'number') return str;
+        const cleaned = String(str || '').replace(/[^\d]/g, '');
+        return cleaned ? parseInt(cleaned, 10) : 0;
+      }
+
+      function formatNum(num) {
+        const n = Math.round(Number(num) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatRp(num) {
+        const n = Math.round(Number(num) || 0);
+        if (n < 0) return '-Rp ' + formatNum(Math.abs(n));
+        return 'Rp ' + formatNum(n);
+      }
+
+      function getRemainingDaysInMonth() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const today = now.getDate();
+        return Math.max(1, lastDay - today + 1);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function calculate() {
+        const totalIncome = state.salary + (state.showExtra ? state.extraIncome : 0);
+        const totalDebt = state.useDebtItems
+          ? state.debtItems.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+          : state.debt;
+
+        const fixedTotal = totalDebt + state.household + state.emergency;
+        const boxOneBalance = totalIncome - fixedTotal;
+
+        const daysCount = state.periodMode === 'remaining' ? getRemainingDaysInMonth() : 30;
+        const rawDaily = boxOneBalance > 0 ? (boxOneBalance * state.dailyStyleRatio) / daysCount : 0;
+        const suggestedDaily = Math.max(0, Math.floor(rawDaily / 5000) * 5000);
+        const totalDailyBudget = suggestedDaily * daysCount;
+
+        const remainingAfterDaily = boxOneBalance - totalDailyBudget;
+        const positivePool = Math.max(0, remainingAfterDaily);
+        const monthlyJajan = Math.round(positivePool * state.jajanRatio);
+        const weeklyJajan = Math.round(monthlyJajan / 4);
+        const dailyJajanEq = Math.round(monthlyJajan / 30);
+
+        const boxTwoBalance = boxOneBalance - totalDailyBudget - monthlyJajan;
+
+        const isSurplus = boxOneBalance >= 0 && boxTwoBalance >= 0;
+
+        return {
+          totalIncome,
+          totalDebt,
+          fixedTotal,
+          boxOneBalance,
+          daysCount,
+          suggestedDaily,
+          totalDailyBudget,
+          monthlyJajan,
+          weeklyJajan,
+          dailyJajanEq,
+          boxTwoBalance,
+          isSurplus
+        };
+      }
+
+      function renderDebtItems() {
+        const container = document.getElementById('debtItemsContainer');
+        container.innerHTML = '';
+        state.debtItems.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'debt-item-row';
+          row.innerHTML = `
+            <input type="text" class="debt-name-inp" data-idx="${idx}" value="${item.name.replace(/"/g, '&quot;')}" placeholder="Nama cicilan" />
+            <input type="text" class="debt-amt-inp" data-idx="${idx}" inputmode="numeric" value="${formatNum(item.amount)}" placeholder="0" />
+            <button type="button" class="del-item-btn" data-idx="${idx}">Hapus</button>
+          `;
+          container.appendChild(row);
+        });
+
+        container.querySelectorAll('.debt-name-inp').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.idx);
+            state.debtItems[i].name = e.target.value;
+            saveState();
+          });
+        });
+
+        container.querySelectorAll('.debt-amt-inp').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const i = Number(e.target.dataset.idx);
+            const val = parseNum(e.target.value);
+            state.debtItems[i].amount = val;
+            e.target.value = formatNum(val);
+            updateUI();
+          });
+        });
+
+        container.querySelectorAll('.del-item-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const i = Number(e.target.dataset.idx);
+            state.debtItems.splice(i, 1);
+            if (state.debtItems.length === 0) {
+              state.debtItems.push({ name: 'Cicilan 1', amount: 0 });
+            }
+            renderDebtItems();
+            updateUI();
+          });
+        });
+      }
+
+      function renderTransactions(calc) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayDailySpent = state.transactions
+          .filter(t => t.cat === 'harian' && t.date === todayStr)
+          .reduce((s, t) => s + t.amount, 0);
+
+        const monthJajanSpent = state.transactions
+          .filter(t => t.cat === 'jajan')
+          .reduce((s, t) => s + t.amount, 0);
+
+        const remDaily = calc.suggestedDaily - todayDailySpent;
+        const remJajan = calc.monthlyJajan - monthJajanSpent;
+
+        const remDailyEl = document.getElementById('remDailyBudget');
+        remDailyEl.textContent = formatRp(remDaily);
+        remDailyEl.style.color = remDaily >= 0 ? '#0d9488' : '#e11d48';
+        document.getElementById('remDailySub').textContent = `Terpakai hari ini: ${formatRp(todayDailySpent)}`;
+
+        const remJajanEl = document.getElementById('remJajanBudget');
+        remJajanEl.textContent = formatRp(remJajan);
+        remJajanEl.style.color = remJajan >= 0 ? '#d97706' : '#e11d48';
+        document.getElementById('remJajanSub').textContent = `Terpakai bulan ini: ${formatRp(monthJajanSpent)}`;
+
+        const list = document.getElementById('txListContainer');
+        if (state.transactions.length === 0) {
+          list.innerHTML = '<div class="helper-text" style="text-align:center; padding:12px;">Belum ada catatan pengeluaran.</div>';
+          return;
+        }
+
+        list.innerHTML = '';
+        state.transactions.slice().reverse().forEach((tx) => {
+          const div = document.createElement('div');
+          div.className = 'tx-item';
+          div.innerHTML = `
+            <div>
+              <div style="font-size:0.84rem; font-weight:700;">
+                <span class="tx-badge ${tx.cat}">${tx.cat === 'harian' ? 'Harian' : 'Jajan'}</span>
+                ${tx.note || (tx.cat === 'harian' ? 'Pengeluaran Harian' : 'Jajan / Jalan-Jalan')}
+              </div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${tx.date}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong style="font-size:0.88rem;">${formatRp(tx.amount)}</strong>
+              <button type="button" class="del-item-btn" data-id="${tx.id}" style="padding:5px 8px;">×</button>
+            </div>
+          `;
+          list.appendChild(div);
+        });
+
+        list.querySelectorAll('.del-item-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const id = Number(e.target.dataset.id);
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            updateUI();
+          });
+        });
+      }
+
+      function updateUI() {
+        saveState();
+        const calc = calculate();
+
+        const debtInput = document.getElementById('debtInput');
+        debtInput.disabled = state.useDebtItems;
+        if (state.useDebtItems) {
+          debtInput.value = formatNum(calc.totalDebt);
+        }
+
+        const debtRatio = calc.totalIncome > 0 ? Math.round((calc.totalDebt / calc.totalIncome) * 100) : 0;
+        const debtBadge = document.getElementById('debtRatioBadge');
+        debtBadge.className = 'debt-badge ' + (debtRatio <= 30 ? 'safe' : debtRatio <= 35 ? 'warn' : 'danger');
+        debtBadge.textContent = (debtRatio <= 30 ? 'Aman ' : debtRatio <= 35 ? 'Waspada ' : 'Berat ') + debtRatio + '%';
+
+        const statusPill = document.getElementById('statusPill');
+        const boxOneCard = document.getElementById('boxOneCard');
+        const boxTwoCard = document.getElementById('boxTwoCard');
+        const fbBadge = document.getElementById('fbBadge');
+
+        boxOneCard.classList.toggle('deficit-box', calc.boxOneBalance < 0);
+        boxTwoCard.classList.toggle('deficit-box', calc.boxTwoBalance < 0);
+
+        if (calc.isSurplus) {
+          statusPill.textContent = 'AMAN / SURPLUS';
+          statusPill.classList.remove('deficit');
+          fbBadge.textContent = 'AMAN / SURPLUS';
+          fbBadge.className = 'fb-badge surplus';
+        } else {
+          statusPill.textContent = 'KURANG / DEFISIT';
+          statusPill.classList.add('deficit');
+          fbBadge.textContent = 'DEFISIT';
+          fbBadge.className = 'fb-badge deficit';
+        }
+
+        const fixedDesc = state.emergency > 0
+          ? `Gaji (${formatRp(calc.totalIncome)}) − cicilan, belanja bulanan & darurat (${formatRp(calc.fixedTotal)})`
+          : `Gaji (${formatRp(calc.totalIncome)}) − cicilan & belanja bulanan (${formatRp(calc.fixedTotal)})`;
+
+        document.getElementById('boxOneVal').textContent = formatRp(calc.boxOneBalance);
+        document.getElementById('boxOneSub').textContent = fixedDesc;
+
+        document.getElementById('boxTwoVal').textContent = formatRp(calc.boxTwoBalance);
+        document.getElementById('boxTwoSub').textContent =
+          `Kotak 1 (${formatRp(calc.boxOneBalance)}) − target harian (${formatRp(calc.totalDailyBudget)}) − jajan (${formatRp(calc.monthlyJajan)})`;
+
+        document.getElementById('fbMainVal').textContent = `Kotak 2: ${formatRp(calc.boxTwoBalance)}`;
+        document.getElementById('fbBox1Val').textContent = formatRp(calc.boxOneBalance);
+        document.getElementById('fbDailyVal').textContent = `${formatRp(calc.suggestedDaily)}/hr`;
+
+        document.getElementById('heroDailyVal').textContent = `${formatRp(calc.suggestedDaily)} / hr`;
+        document.getElementById('heroDailySub').textContent = `Total ${calc.daysCount} hari: ${formatRp(calc.totalDailyBudget)}`;
+        document.getElementById('heroWeeklyJajanVal').textContent = `${formatRp(calc.weeklyJajan)} / mgg`;
+        document.getElementById('heroMonthlyJajanSub').textContent = `Jatah 1 bulan: ${formatRp(calc.monthlyJajan)}`;
+
+        const jajanPct = Math.round(state.jajanRatio * 100);
+        document.getElementById('wfIncome').textContent = formatRp(calc.totalIncome);
+        document.getElementById('wfFixedLabel').textContent = state.emergency > 0
+          ? 'Cicilan + Belanja Bulanan + Darurat'
+          : 'Cicilan + Belanja Bulanan';
+        document.getElementById('wfFixed').textContent = `- ${formatRp(calc.fixedTotal)}`;
+        document.getElementById('wfBoxOne').textContent = formatRp(calc.boxOneBalance);
+        document.getElementById('wfDailyLabel').textContent = `Potongan Saran Target Harian (${calc.daysCount} hr)`;
+        document.getElementById('wfDailyTotal').textContent = `- ${formatRp(calc.totalDailyBudget)}`;
+        document.getElementById('wfJajanLabel').textContent = `Potongan Saran Jajan & Jalan-Jalan (${jajanPct}%)`;
+        document.getElementById('wfJajanTotal').textContent = `- ${formatRp(calc.monthlyJajan)}`;
+        document.getElementById('wfBoxTwo').textContent = formatRp(calc.boxTwoBalance);
+
+        document.getElementById('daysCountLabel').textContent = `${calc.daysCount} hari`;
+        document.getElementById('suggestedDailyDisplay').textContent = `${formatRp(calc.suggestedDaily)} / hari`;
+        document.getElementById('suggestedDailyNote').textContent =
+          `Dihitung otomatis dari ${Math.round(state.dailyStyleRatio * 100)}% sisa gaji bersih (Kotak 1).`;
+
+        document.getElementById('cardWeeklyJajan').textContent = formatRp(calc.weeklyJajan);
+        document.getElementById('cardMonthlyJajan').textContent = formatRp(calc.monthlyJajan);
+        document.getElementById('cardDailyJajan').textContent = formatRp(calc.dailyJajanEq);
+
+        document.getElementById('remainingDaysBtn').textContent = `Sisa Bulan Ini (${getRemainingDaysInMonth()} Hr)`;
+
+        renderTransactions(calc);
+      }
+
+      function bindRpInput(id, key) {
+        const el = document.getElementById(id);
+        el.value = formatNum(state[key]);
+        el.addEventListener('input', (e) => {
+          const val = parseNum(e.target.value);
+          state[key] = val;
+          e.target.value = formatNum(val);
+          updateUI();
+        });
+      }
+
+      bindRpInput('salaryInput', 'salary');
+      bindRpInput('extraInput', 'extraIncome');
+      bindRpInput('debtInput', 'debt');
+      bindRpInput('householdInput', 'household');
+      bindRpInput('emergencyInput', 'emergency');
+
+      const extraWrap = document.getElementById('extraIncomeWrap');
+      const toggleExtraBtn = document.getElementById('toggleExtraBtn');
+      if (state.showExtra) {
+        extraWrap.classList.remove('hidden');
+        toggleExtraBtn.textContent = '− Sembunyikan Tambahan';
+      }
+      toggleExtraBtn.addEventListener('click', () => {
+        state.showExtra = !state.showExtra;
+        extraWrap.classList.toggle('hidden', !state.showExtra);
+        toggleExtraBtn.textContent = state.showExtra ? '− Sembunyikan Tambahan' : '+ Pemasukan Tambahan';
+        updateUI();
+      });
+
+      const debtListWrap = document.getElementById('debtListWrap');
+      const toggleDebtListBtn = document.getElementById('toggleDebtListBtn');
+      if (state.useDebtItems) {
+        debtListWrap.classList.remove('hidden');
+        toggleDebtListBtn.textContent = '− Pakai Total Manual';
+      }
+      renderDebtItems();
+
+      toggleDebtListBtn.addEventListener('click', () => {
+        state.useDebtItems = !state.useDebtItems;
+        debtListWrap.classList.toggle('hidden', !state.useDebtItems);
+        toggleDebtListBtn.textContent = state.useDebtItems ? '− Pakai Total Manual' : '+ Rincian Cicilan';
+        if (!state.useDebtItems) {
+          document.getElementById('debtInput').value = formatNum(state.debt);
+        }
+        updateUI();
+      });
+
+      document.getElementById('addDebtItemBtn').addEventListener('click', () => {
+        state.debtItems.push({ name: `Cicilan ${state.debtItems.length + 1}`, amount: 0 });
+        renderDebtItems();
+        updateUI();
+      });
+
+      document.querySelectorAll('.emergency-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pct = Number(btn.dataset.pct);
+          const totalInc = state.salary + (state.showExtra ? state.extraIncome : 0);
+          state.emergency = Math.round((totalInc * pct) / 100);
+          document.getElementById('emergencyInput').value = formatNum(state.emergency);
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        if (Number(btn.dataset.ratio) === state.dailyStyleRatio) btn.classList.add('active');
+        else btn.classList.remove('active');
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.dailyStyleRatio = Number(btn.dataset.ratio);
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        if (btn.dataset.mode === state.periodMode) btn.classList.add('active');
+        else btn.classList.remove('active');
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.periodMode = btn.dataset.mode;
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.jajan-ratio-btn').forEach(btn => {
+        if (Number(btn.dataset.jajan) === state.jajanRatio) btn.classList.add('active');
+        else btn.classList.remove('active');
+
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.jajan-ratio-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.jajanRatio = Number(btn.dataset.jajan);
+          updateUI();
+        });
+      });
+
+      document.getElementById('copyWaBtn').addEventListener('click', () => {
+        const calc = calculate();
+        const cicilanDanBelanja = calc.totalDebt + state.household;
+        const lines = [
+          `Simulasi Keuangan Keluarga (${calc.isSurplus ? 'AMAN / SURPLUS' : 'KURANG / DEFISIT'})`,
+          ``,
+          `Gaji: ${formatRp(calc.totalIncome)}`,
+          `Cicilan & Belanja Bulanan: ${formatRp(cicilanDanBelanja)}`
+        ];
+        if (state.emergency > 0) {
+          lines.push(`Dana Darurat: ${formatRp(state.emergency)}`);
+        }
+        lines.push(
+          ``,
+          `Kotak 1 (Sisa Gaji): ${formatRp(calc.boxOneBalance)}`,
+          `Saran Harian: ${formatRp(calc.suggestedDaily)}/hari (Total ${calc.daysCount} hr: ${formatRp(calc.totalDailyBudget)})`,
+          `Saran Jajan & Jalan: ${formatRp(calc.weeklyJajan)}/minggu (Bulanan: ${formatRp(calc.monthlyJajan)})`,
+          `Kotak 2 (Sisa Akhir / Tabungan): ${formatRp(calc.boxTwoBalance)}`
+        );
+        const text = lines.join('
+');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Ringkasan disalin untuk WhatsApp!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Ringkasan disalin untuk WhatsApp!');
+      }
+
+      document.querySelectorAll('.tx-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tx-cat-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.selectedTxCat = btn.dataset.cat;
+        });
+      });
+
+      const txAmtInp = document.getElementById('txAmountInput');
+      txAmtInp.addEventListener('input', (e) => {
+        const v = parseNum(e.target.value);
+        e.target.value = v ? formatNum(v) : '';
+      });
+
+      document.getElementById('addTxBtn').addEventListener('click', () => {
+        const amt = parseNum(txAmtInp.value);
+        if (!amt || amt <= 0) {
+          showToast('Masukkan nominal pengeluaran dulu');
+          return;
+        }
+        const note = document.getElementById('txNoteInput').value.trim();
+        state.transactions.push({
+          id: Date.now(),
+          cat: state.selectedTxCat,
+          amount: amt,
+          note: note,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        txAmtInp.value = '';
+        document.getElementById('txNoteInput').value = '';
+        showToast('Pengeluaran tercatat!');
+        updateUI();
+      });
+
+      document.getElementById('clearTxBtn').addEventListener('click', () => {
+        state.transactions = [];
+        showToast('Riwayat pengeluaran dihapus');
+        updateUI();
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const target = btn.dataset.target;
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          document.getElementById(target).classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(defaultState));
+        document.getElementById('salaryInput').value = formatNum(state.salary);
+        document.getElementById('extraInput').value = formatNum(state.extraIncome);
+        document.getElementById('debtInput').value = formatNum(state.debt);
+        document.getElementById('householdInput').value = formatNum(state.household);
+        document.getElementById('emergencyInput').value = formatNum(state.emergency);
+        extraWrap.classList.add('hidden');
+        toggleExtraBtn.textContent = '+ Pemasukan Tambahan';
+        debtListWrap.classList.add('hidden');
+        toggleDebtListBtn.textContent = '+ Rincian Cicilan';
+        renderDebtItems();
+        updateUI();
+        showToast('Data dikembalikan ke awal');
+      });
+
+      const heroCard = document.getElementById('heroCard');
+      const floatingBar = document.getElementById('floatingBar');
+
+      window.addEventListener('scroll', () => {
+        const simActive = document.getElementById('tabSimulasi').classList.contains('active');
+        if (!simActive) {
+          floatingBar.classList.remove('visible');
+          return;
+        }
+        const rect = heroCard.getBoundingClientRect();
+        if (rect.bottom < 80) {
+          floatingBar.classList.add('visible');
+        } else {
+          floatingBar.classList.remove('visible');
+        }
+      }, { passive: true });
+
+      document.getElementById('scrollTopBtn').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Register Service Worker for PWABuilder & Offline Support
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
